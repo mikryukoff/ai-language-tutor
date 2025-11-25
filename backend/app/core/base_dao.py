@@ -1,0 +1,67 @@
+from sqlalchemy import select, func
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Type, TypeVar, Generic, Optional
+
+
+ModelType = TypeVar("ModelType")
+class BaseDAO(Generic[ModelType]):
+    """Универсальный базовый DAO для всех моделей"""
+    
+    def __init__(self, model: Type[ModelType]):
+        self.model = model
+
+    async def create(self, session: AsyncSession, **data) -> ModelType:
+        """Создать одну запись"""
+        instance = self.model(**data)
+        session.add(instance)
+        try:
+            await session.commit()
+            await session.refresh(instance)
+            return instance
+        except SQLAlchemyError:
+            await session.rollback()
+            raise
+
+    async def get(self, session: AsyncSession, id: int) -> Optional[ModelType]:
+        """Получить запись по ID"""
+        return await session.get(self.model, id)
+
+    async def get_all(
+        self, 
+        session: AsyncSession, 
+        skip: int = 0, 
+        limit: int = 100,
+        **filters
+    ) -> list[ModelType]:
+        """Получить все записи с пагинацией и фильтрацией"""
+        query = select(self.model)
+        
+        # Применяем фильтры
+        if filters:
+            query = query.filter_by(**filters)
+            
+        query = query.offset(skip).limit(limit)
+        
+        result = await session.execute(query)
+        return result.scalars().all()
+
+    async def find_one_or_none(self, session: AsyncSession, **filter_by) -> Optional[ModelType]:
+        """Найти одну запись или None"""
+        query = select(self.model).filter_by(**filter_by)
+        result = await session.execute(query)
+        return result.scalar_one_or_none()
+
+    async def find_all(self, session: AsyncSession, **filter_by) -> list[ModelType]:
+        """Найти все записи по фильтру"""
+        query = select(self.model).filter_by(**filter_by)
+        result = await session.execute(query)
+        return result.scalars().all()
+
+    async def count(self, session: AsyncSession, **filters) -> int:
+        """Посчитать количество записей"""
+        query = select(func.count()).select_from(self.model)
+        if filters:
+            query = query.filter_by(**filters)
+        result = await session.execute(query)
+        return result.scalar_one()
