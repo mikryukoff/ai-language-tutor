@@ -1,106 +1,86 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List, Dict, Any
 
-class ErrorDetail(BaseModel):
+
+class ErrorDetailModel(BaseModel):
     """Детальная информация об ошибке валидации"""
-    loc: list[str] = Field(..., description="Location of the error")
-    msg: str = Field(..., description="Error message")
-    type: str = Field(..., description="Error type")
+    loc: List[str] = Field(
+        ...,
+        description="Location of the error",
+        examples=[["body", "email"]]
+    )
+    msg: str = Field(
+        ...,
+        description="Error message",
+        examples=["field required"]
+    )
+    type: str = Field(
+        ...,
+        description="Error type",
+        examples=["value_error"]
+    )
 
-class BaseExceptionModel(BaseModel):
-    """Базовая модель для всех исключений"""
-    error: str = Field(..., description="Type of error")
-    message: str = Field(..., description="Human readable error message")
-    detail: Optional[str] = Field(None, description="Additional details")
-    request_id: Optional[str] = Field(None, description="Request identifier for debugging")
 
-#----------------------------------------------------------------------------------------#
+class BaseErrorResponseModel(BaseModel):
+    """Базовая модель для ВСЕХ ошибок API"""
+    type: str = Field(
+        ...,
+        description="Type of error",
+        examples=["ValidationError"]
+    )
+    message: str = Field(
+        ...,
+        description="Human readable error message",
+        examples=["Invalid input data"]
+    )
+    status_code: int = Field(
+        ...,
+        description="HTTP status code",
+        examples=[422]
+    )
+    request_id: Optional[str] = Field(
+        None,
+        description="Request identifier",
+        examples=["f949f1b1-76cd-4ce8-8cba-982f506378b4"],
+    )
+    timestamp: str = Field(
+        ...,
+        description="Timestamp in ISO format",
+        examples=["2024-01-15T10:30:00Z"]
+    )
 
-class NotFoundExceptionModel(BaseExceptionModel):
+
+class ValidationErrorResponseModel(BaseErrorResponseModel):
+    """Специфичная модель для ошибок валидации"""
+    errors: List[ErrorDetailModel] = Field(
+        ...,
+        description="Detailed validation errors"
+    )
+
+
+class BusinessErrorResponseModel(BaseErrorResponseModel):
+    """Модель для бизнес-ошибок (UserAlreadyExists и т.д.)"""
+    details: Optional[Dict[str, Any]] = Field(
+        None,
+        description="Additional error details"
+    )
+
+
+class NotFoundErrorModel(BusinessErrorResponseModel):
     """Модель для 404 ошибок"""
-    resource: Optional[str] = Field(None, description="Type of resource not found")
-    resource_id: Optional[str] = Field(None, description="ID of resource not found")
-
-class UserNotFoundExceptionModel(NotFoundExceptionModel):
-    """Модель для ошибки 'пользователь не найден'"""
     pass
 
-class ExerciseNotFoundExceptionModel(NotFoundExceptionModel):
-    """Модель для ошибки 'упражнение не найдено'"""
+
+class ConflictErrorModel(BusinessErrorResponseModel):
+    """Модель для 409 ошибок (конфликты)"""
     pass
 
-class ProgressNotFoundExceptionModel(NotFoundExceptionModel):
-    """Модель для ошибки 'прогресс не найден'"""
+
+class UnauthorizedErrorModel(BusinessErrorResponseModel):
+    """Модель для 401 ошибок"""
     pass
 
-#----------------------------------------------------------------------------------------#
 
-class AuthExceptionModel(BaseExceptionModel):
-    """Базовая модель для ошибок аутентификации"""
+class ForbiddenErrorModel(BusinessErrorResponseModel):
+    """Модель для 403 ошибок"""
     pass
-
-class InvalidCredentialsExceptionModel(AuthExceptionModel):
-    """Модель для неверных учетных данных"""
-    pass
-
-class TokenExpiredExceptionModel(AuthExceptionModel):
-    """Модель для истекшего токена"""
-    pass
-
-class InsufficientPermissionsExceptionModel(AuthExceptionModel):
-    """Модель для недостаточных прав доступа"""
-    required_permissions: Optional[list[str]] = Field(None, description="Required permissions")
-
-#----------------------------------------------------------------------------------------#
-
-class ValidationExceptionModel(BaseExceptionModel):
-    """Модель для ошибок валидации"""
-    errors: Optional[list[ErrorDetail]] = Field(None, description="Detailed validation errors")
-    field: Optional[str] = Field(None, description="Field that failed validation")
-
-class RequestValidationErrorModel(ValidationExceptionModel):
-    """Модель для ошибок валидации запроса"""
-    pass
-
-class BusinessValidationExceptionModel(ValidationExceptionModel):
-    """Модель для ошибок бизнес-валидации"""
-    rule: Optional[str] = Field(None, description="Business rule that was violated")
-
-#----------------------------------------------------------------------------------------#
-
-class ConflictExceptionModel(BaseExceptionModel):
-    """Модель для конфликтующих операций (409)"""
-    conflicting_resource: Optional[str] = Field(None, description="Type of conflicting resource")
-    conflicting_field: Optional[str] = Field(None, description="Field that caused conflict")
-
-class UserAlreadyExistsExceptionModel(ConflictExceptionModel):
-    """Модель для уже существующего пользователя"""
-    pass
-
-class ExerciseAlreadyExistsExceptionModel(ConflictExceptionModel):
-    """Модель для уже существующего упражнения"""
-    pass
-
-#----------------------------------------------------------------------------------------#
-
-class RateLimitExceptionModel(BaseExceptionModel):
-    """Модель для превышения лимита запросов (429)"""
-    retry_after: Optional[int] = Field(None, description="Seconds to wait before retrying")
-    limit: Optional[int] = Field(None, description="Request limit")
-    period: Optional[str] = Field(None, description="Limit period (e.g., 'minute', 'hour')")
-
-#----------------------------------------------------------------------------------------#
-
-class ServerExceptionModel(BaseExceptionModel):
-    """Модель для внутренних ошибок сервера (500)"""
-    error_id: Optional[str] = Field(None, description="Internal error ID for support")
-    timestamp: Optional[str] = Field(None, description="When the error occurred")
-
-class DatabaseExceptionModel(ServerExceptionModel):
-    """Модель для ошибок базы данных"""
-    operation: Optional[str] = Field(None, description="Database operation that failed")
-
-class ExternalServiceExceptionModel(ServerExceptionModel):
-    """Модель для ошибок внешних сервисов"""
-    service: Optional[str] = Field(None, description="External service that failed")
-    endpoint: Optional[str] = Field(None, description="Endpoint that was called")
