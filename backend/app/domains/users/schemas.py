@@ -4,9 +4,8 @@ from pydantic import Field, field_validator
 
 
 class UserSchema(BaseModel):
-    id: int
     login: Annotated[str, Field(min_length=5, max_length=20)]
-    grade: Annotated[int, Field(ge=1, le=11)]
+    grade: Annotated[int, Field()]
 
     model_config = {'from_attributes': True}
 
