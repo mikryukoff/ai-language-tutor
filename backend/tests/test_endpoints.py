@@ -30,7 +30,7 @@ def test_create_user_duplicate():
         "grade": 5
     })
     
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert "already exists" in response.json()["detail"]
 
 def test_get_user_not_found():
