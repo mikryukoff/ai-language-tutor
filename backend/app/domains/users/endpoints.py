@@ -1,20 +1,53 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
 from app.core.database import get_db
 from app.domains.users.services import UserService
-from app.domains.users.schemas import UserSchema, UserCreate
+from app.domains.users.schemas import UserSchema, UserCreate, AuthResponse
+import app.core.exceptions.schemas as exc_models
 
-from app.core.exceptions import UserAlreadyExistsException, InvalidCredentialsException
+from app.api.dependencies import get_current_user
 
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(
+    prefix="/users",
+    tags=["users"],
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": exc_models.UnauthorizedErrorModel,
+            "description": "Authentication required"
+        },
+        status.HTTP_403_FORBIDDEN: {
+            "model": exc_models.ForbiddenErrorModel, 
+            "description": "Insufficient permissions"
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "model": exc_models.NotFoundErrorModel,
+            "description": "User not found"
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": exc_models.ConflictErrorModel,
+            "description": "Resource conflict"
+        },
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": exc_models.ValidationErrorResponseModel,
+            "description": "Validation error in user data"
+        },
+        status.HTTP_500_INTERNAL_SERVER_ERROR: {
+            "model": exc_models.BaseErrorResponseModel,
+            "description": "Internal server error"
+        }
+    }
+)
 
 
 @router.post(
-    "/",
-    response_model=UserSchema,
+    "/registration",
+    status_code=status.HTTP_201_CREATED,
+    response_model=AuthResponse,
+    summary="Create new user",
+    description="Create a new user account and return access token"
 )
 async def create_user(
     user_data: UserCreate,
@@ -23,6 +56,20 @@ async def create_user(
     """Создать нового пользователя"""
     service = UserService(db)
     return await service.create_user(user_data)
+
+@router.post(
+    "/authorization",
+    status_code=status.HTTP_200_OK,
+    summary="Authenticate user",
+    description="Authenticate user with login and password"
+)
+async def authenticate_user(
+    user_data: UserCreate,
+    db: AsyncSession = Depends(get_db)
+):
+    """Авторизовать пользователя"""
+    service = UserService(db)
+    return await service.authenticate_user(user_data.login, user_data.password)
 
 
 @router.get("/", response_model=List[UserSchema])
@@ -43,23 +90,4 @@ async def get_user(
 ):
     """Получить пользователя по ID"""
     service = UserService(db)
-    user_info = await service.get_user_info(user_id)
-    
-    if "message" in user_info:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=user_info["message"]
-        )
-    
-    return user_info
-
-
-@router.get("/{user_id}/profile")
-async def get_user_profile(
-    user_id: int,
-    db: AsyncSession = Depends(get_db)
-):
-    """Получить расширенный профиль пользователя"""
-    service = UserService(db)
-    # Здесь можно добавить логику для получения профиля с прогрессом
-    return {"message": f"Profile for user {user_id}"}
+    return await service.get_user_info(user_id)
