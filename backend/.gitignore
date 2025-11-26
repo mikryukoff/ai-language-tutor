@@ -1,8 +1,5 @@
 __pycache__
 .mypy_cache
-TelegramBot
-test.py
-todo_list.txt
 .env
 venv
 **/.venv
@@ -10,3 +7,4 @@ venv
 **/env
 logs
 .ruff_cache
+pytest_cache

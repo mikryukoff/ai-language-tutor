@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Annotated
+from typing import Annotated, Optional
 from pydantic import Field, field_validator
 
 
@@ -22,7 +22,7 @@ class UserSchema(BaseModel):
     @classmethod
     def validate_role(cls, value: int) -> int:
         """Проверка допустимых значений класса"""
-        if value not in range(0, 12):
+        if value not in range(1, 12):
             raise ValueError("Invalid grade. Allowed: 1 < grade < 12")
         return value
 
@@ -43,3 +43,18 @@ class UserCreate(UserSchema):
 
 class UserInDB(UserSchema):
     hashed_password: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class TokenData(BaseModel):
+    username: Optional[str] = None
+
+
+class AuthResponse(BaseModel):
+    user: UserInDB
+    access_token: str
+    token_type: str

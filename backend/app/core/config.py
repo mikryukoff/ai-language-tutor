@@ -4,6 +4,13 @@ from environs import Env
 
 
 @dataclass
+class Security:
+    secret_key: str
+    algorithm: str
+    acess_token_expire_minutes: int = 60 * 24 * 7
+
+
+@dataclass
 class App:
     project_name: str
     version: str
@@ -24,6 +31,7 @@ class Database:
 class Config:
     database: Database      # Данные для подключения к БД
     app: App
+    security: Security
 
 
 # Функция загрузки конфигурации
@@ -44,5 +52,9 @@ def load_config(path: str | None = None) -> Config:
         app=App(
             project_name=env("PROJECT_NAME"),
             version=env("VERSION")
+        ),
+        security=Security(
+            secret_key=env("SECRET_KEY"),
+            algorithm=env("ALGORITHM")
         )
     )

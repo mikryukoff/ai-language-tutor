@@ -23,6 +23,11 @@ class TokenExpiredException(AuthException):
         super().__init__(detail=detail, **kwargs)
 
 
+class InvalidTokenException(AuthException):
+    def __init__(self, detail: str = "Invalid token", **kwargs: Any):
+        super().__init__(detail=detail, **kwargs)
+
+
 class InsufficientPermissionsException(BaseAPIException):
     def __init__(self, detail: str = "Insufficient permissions", **kwargs: Any):
         super().__init__(

@@ -1,6 +1,6 @@
 import pytest
 import asyncio
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy import text
 from app.core.database import Base, get_db
 from app.main import app
@@ -33,22 +33,29 @@ async def engine():
 
 @pytest.fixture
 async def db_session(engine):
-    """Тестовая сессия БД с изоляцией через транзакции"""
+    """Тестовая сессия БД с правильным управлением транзакциями"""
     connection = await engine.connect()
+    
+    # Начинаем транзакцию
     transaction = await connection.begin()
     
-    async with AsyncSession(
-        bind=connection, 
+    # Создаем сессию, привязанную к этой транзакции
+    AsyncSessionLocal = async_sessionmaker(
+        bind=connection,
+        class_=AsyncSession,
         expire_on_commit=False,
-        autoflush=False
-    ) as session:
-        try:
-            yield session
-        finally:
-            await session.rollback()
+        autoflush=False,
+    )
     
-    await transaction.rollback()
-    await connection.close()
+    session = AsyncSessionLocal()
+    
+    try:
+        yield session
+    finally:
+        # Закрываем сессию и откатываем транзакцию
+        await session.close()
+        await transaction.rollback()
+        await connection.close()
 
 
 @pytest.fixture

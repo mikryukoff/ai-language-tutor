@@ -3,6 +3,8 @@ from app.domains.users.models import User
 from app.domains.users.services import UserService
 from app.domains.users.schemas import UserCreate
 
+from app.core.exceptions import UserAlreadyExistsException, UserNotFoundException
+
 
 @pytest.mark.asyncio
 async def test_get_users(db_session):
@@ -20,7 +22,6 @@ async def test_get_users(db_session):
 @pytest.mark.asyncio
 async def test_create_user(db_session):
     user_data = UserCreate(
-        id=54,
         login="newuser", 
         password="plaIn0password", 
         grade=1
@@ -29,8 +30,7 @@ async def test_create_user(db_session):
     
     created_user = await service.create_user(user_data)
     
-    assert created_user.login == "newuser"
-    assert created_user.id is not None
+    assert created_user.model_dump()["user"]["login"] == "newuser"
     
     users = await service.get_all_users()
     assert len(users) == 1
@@ -44,9 +44,9 @@ async def test_create_user_duplicate_login(db_session):
     await db_session.commit()
     
     service = UserService(db_session)
-    user_data = UserCreate(id=54, login="duplicate", password="hasHed_pass2", grade=2)
+    user_data = UserCreate(login="duplicate", password="hasHed_pass2", grade=2)
     
-    with pytest.raises(ValueError, match="already exists"):
+    with pytest.raises(UserAlreadyExistsException, match="already exists"):
         await service.create_user(user_data)
 
 
@@ -66,6 +66,7 @@ async def test_get_user_info_success(db_session):
 @pytest.mark.asyncio
 async def test_get_user_info_not_found(db_session):
     service = UserService(db_session)
-    user_info = await service.get_user_info(999)
+
+    with pytest.raises(UserNotFoundException, match="doesn't exist"):
+        await service.get_user_info(999)
     
-    assert "не найден" in user_info["message"]

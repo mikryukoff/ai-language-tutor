@@ -9,13 +9,15 @@ class BaseAPIException(HTTPException):
         status_code: int,
         detail: str = None,
         headers: dict = None,
-        **kwargs: Any
+        **extra_data: Any
     ):
         super().__init__(
             status_code=status_code,
             detail=detail,
             headers=headers
         )
+
+        self.extra_data = extra_data
 
 
 class NotFoundException(BaseAPIException):
