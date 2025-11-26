@@ -4,7 +4,8 @@ from app.core.config import load_config
 from app.core.exceptions import (
     BaseAPIException,
     UserNotFoundException,
-    InvalidCredentialsException
+    InvalidCredentialsException,
+    UserAlreadyExistsException
 )
 from app.core.handlers import (
     base_api_exception_handler,
@@ -25,6 +26,7 @@ app = FastAPI(
 app.add_exception_handler(BaseAPIException, base_api_exception_handler)
 app.add_exception_handler(UserNotFoundException, base_api_exception_handler)
 app.add_exception_handler(InvalidCredentialsException, base_api_exception_handler)
+app.add_exception_handler(UserAlreadyExistsException, base_api_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(Exception, global_exception_handler)
 
