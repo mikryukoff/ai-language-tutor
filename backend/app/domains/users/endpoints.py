@@ -24,6 +24,7 @@ async def create_user(
     service = UserService(db)
     return await service.create_user(user_data)
 
+
 @router.get("/", response_model=List[UserSchema])
 async def get_all_users(
     skip: int = 0,
@@ -33,6 +34,7 @@ async def get_all_users(
     """Получить всех пользователей"""
     service = UserService(db)
     return await service.get_all_users(skip=skip, limit=limit)
+
 
 @router.get("/{user_id}", response_model=UserSchema)
 async def get_user(
@@ -50,6 +52,7 @@ async def get_user(
         )
     
     return user_info
+
 
 @router.get("/{user_id}/profile")
 async def get_user_profile(

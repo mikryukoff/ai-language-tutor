@@ -15,7 +15,7 @@ async def base_api_exception_handler(
     request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
     
     await log_error(request, exc, status_code=exc.status_code, request_id=request_id)
-    
+
     return JSONResponse(
         status_code=exc.status_code,
         content={

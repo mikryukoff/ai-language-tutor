@@ -17,7 +17,6 @@ class BaseDAO(Generic[ModelType]):
         session.add(instance)
         try:
             await session.commit()
-            await session.refresh(instance)
             return instance
         except SQLAlchemyError:
             await session.rollback()

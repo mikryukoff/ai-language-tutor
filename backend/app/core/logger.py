@@ -24,14 +24,14 @@ class StructuredLogger:
         os.makedirs("logs", exist_ok=True)
         
         # Добавляем обработчик для stdout
-        self.logger.add(
-            sys.stdout,
-            format="{extra[serialized]}",
-            level="INFO",
-            colorize=True,
-            backtrace=True,
-            diagnose=True,
-        )
+        # self.logger.add(
+        #     sys.stdout,
+        #     format="{extra[serialized]}",
+        #     level="INFO",
+        #     colorize=True,
+        #     backtrace=True,
+        #     diagnose=True,
+        # )
         
         # Добавляем обработчик для файла
         self.logger.add(
