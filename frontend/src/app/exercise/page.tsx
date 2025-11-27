@@ -18,8 +18,9 @@ function AnswerBadge({
     const isError = status === "error";
     return (
         <span
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-1 text-sm font-medium ${isError ? "bg-[#dc6b6b] text-white" : "bg-[#62b883] text-white"
-                }`}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-1 text-sm font-medium ${
+                isError ? "bg-[#dc6b6b] text-white" : "bg-[#62b883] text-white"
+            }`}
         >
             {text}
             <span aria-hidden className="text-base">
@@ -69,17 +70,22 @@ function EssayRules() {
                 </ul>
             </div>
             <p className="mt-3">
-                Кнопка "микрофон" - начать/остановить голосовой ввод
+                Кнопка «микрофон» — начать/остановить голосовой ввод
             </p>
         </div>
     );
 }
 
 export default function ExercisePage() {
-    // Для превью меняйте состояния ниже
+    // Для предпросмотра поменяйте значения ниже
     const answerState: AnswerStatus = "neutral"; // "error" | "success"
     const essayState: EssayState = "empty"; // "progress" | "rules" | "result"
-    const wordsCurrent = essayState === "progress" ? 70 : essayState === "result" ? 106 : 0;
+    const wordsCurrent =
+        essayState === "progress"
+            ? 70
+            : essayState === "result"
+            ? 106
+            : 0;
 
     return (
         <main className="min-h-screen bg-[#eef4fb] text-slate-800 flex flex-col">
@@ -236,13 +242,13 @@ function Exercise2Result() {
                 <div className="text-indigo-600">
                     <p className="font-medium">Грамматические ошибки</p>
                     <p>
-                        didn&apos;t went – После didn&apos;t всегда ставим глагол в
+                        didn&apos;t went — После didn&apos;t всегда ставим глагол в
                         начальной форме.
                     </p>
                     <p>Правильно будет didn’t go, а не didn’t went.</p>
-                    <p className="mt-2">I am loving – пояснения</p>
+                    <p className="mt-2">I am loving — пояснения</p>
                     <p>Правильно будет ...</p>
-                    <p className="mt-2">didn’t listened – пояснения</p>
+                    <p className="mt-2">didn’t listened — пояснения</p>
                     <p>Правильно будет ..</p>
                 </div>
 
