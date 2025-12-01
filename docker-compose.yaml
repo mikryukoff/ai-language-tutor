@@ -49,6 +49,7 @@ services:
       - app_cache:/app/.cache
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
+      - ./backend/logs:/app/logs
     depends_on:
       - db
     healthcheck:
