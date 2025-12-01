@@ -1,15 +1,19 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import DateTime
 from app.core.config import load_config
+import datetime as dt
 
 
 class Base(DeclarativeBase):
     """Базовый класс для всех моделей"""
     id: Mapped[int] = mapped_column(autoincrement=True, primary_key=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=dt.datetime.utcnow, nullable=False)
 
     def to_dict(self) -> dict:
         """Конвертация объекта в словарь"""
         return {c.key: getattr(self, c.key) for c in self.__table__.columns}
+
 
 # Конфигурация
 config = load_config()
