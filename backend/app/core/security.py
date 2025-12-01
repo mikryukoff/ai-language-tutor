@@ -36,7 +36,7 @@ def verify_token(token: str) -> Optional[dict]:
     try:
         payload = jwt.decode(token, config.security.secret_key, algorithms=[config.security.algorithm])
         return payload
-    except jwt.ExpiredSignatureError:
+    except jwt.ExpiredSignatureError as e:
         raise TokenExpiredException()
-    except jwt.InvalidTokenError:
+    except jwt.InvalidTokenError as e:
         raise InvalidTokenException()
