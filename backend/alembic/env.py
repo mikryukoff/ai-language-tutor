@@ -12,6 +12,8 @@ from alembic import context
 from app.core.database import Base  # Import your metadata object
 from app.core.config import load_config  # Import your config loader
 from app.domains.users.models import User
+from app.domains.attempts.models import Attempt
+from app.domains.exercises.models import ReadingExercise, EssayExercise, EssayResult, ReadingResult
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
