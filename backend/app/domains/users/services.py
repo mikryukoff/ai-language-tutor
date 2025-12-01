@@ -1,5 +1,4 @@
 from datetime import timedelta
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,7 +35,7 @@ class UserService:
 
         # Создаем токен для нового пользователя
         access_token = create_access_token(
-            data={"sub": user.login},
+            data={"sub": str(user.id)},
             expires_delta=timedelta(minutes=60 * 24 * 7)  # 7 дней
         )
         
@@ -60,7 +59,7 @@ class UserService:
         
         # Создаем токен
         access_token = create_access_token(
-            data={"sub": user.id},
+            data={"sub": str(user.id)},
             expires_delta=timedelta(minutes=60 * 24 * 7)  # 7 дней
         )
         

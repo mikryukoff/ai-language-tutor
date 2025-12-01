@@ -4,7 +4,7 @@ from typing import List
 
 from app.core.database import get_db
 from app.domains.users.services import UserService
-from app.domains.users.schemas import UserSchema, UserCreate, AuthResponse
+from app.domains.users.schemas import UserSchema, UserCreate, AuthResponse, UserAuth
 import app.core.exceptions.schemas as exc_models
 
 from app.api.dependencies import get_current_user
@@ -57,14 +57,16 @@ async def create_user(
     service = UserService(db)
     return await service.create_user(user_data)
 
+
 @router.post(
     "/authorization",
     status_code=status.HTTP_200_OK,
+    response_model=AuthResponse,
     summary="Authenticate user",
     description="Authenticate user with login and password"
 )
 async def authenticate_user(
-    user_data: UserCreate,
+    user_data: UserAuth,
     db: AsyncSession = Depends(get_db)
 ):
     """Авторизовать пользователя"""
