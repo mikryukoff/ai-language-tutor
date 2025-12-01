@@ -64,3 +64,9 @@ class BaseDAO(Generic[ModelType]):
             query = query.filter_by(**filters)
         result = await session.execute(query)
         return result.scalar_one()
+
+    async def get_random(self, session: AsyncSession) -> Optional[ModelType]:
+        """Получить случайнуб запись"""
+        query = select(self.model).order_by(func.random()).limit(1)
+        result = await session.execute(query)
+        return result.scalar_one_or_none()
