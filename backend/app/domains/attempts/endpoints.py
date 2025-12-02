@@ -28,7 +28,7 @@ async def start_attempt(
 
 
 @router.get(
-    "/{attempt_id}",
+    "/{attempt_num}",
     response_model=AttemptSchema,
     summary="Get attempt details",
     description="Get attempt details with exercises"
