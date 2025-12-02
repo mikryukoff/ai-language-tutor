@@ -22,6 +22,23 @@ class BaseDAO(Generic[ModelType]):
             await session.rollback()
             raise
 
+    async def create_many(self, session: AsyncSession, data_list: list[dict]) -> list[ModelType]:
+        """Создать несколько записей за один раз"""
+        if not data_list:
+            return []
+        
+        instances = [self.model(**data) for data in data_list]
+        session.add_all(instances)
+        
+        try:
+            await session.commit()
+            for instance in instances:
+                await session.refresh(instance)
+            return instances
+        except SQLAlchemyError as e:
+            await session.rollback()
+            raise e
+
     async def get(self, session: AsyncSession, id: int) -> Optional[ModelType]:
         """Получить запись по ID"""
         return await session.get(self.model, id)
