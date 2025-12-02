@@ -17,16 +17,15 @@ async def get_current_user(
 ):
     """Получить текущего пользователя из токена"""
     payload = verify_token(token)
-    user_id = int(payload.get("sub"))  # Это число (ID пользователя)
+    user_id = int(payload.get("sub"))
     
     if user_id is None:
         raise InvalidCredentialsException(
             detail="Could not validate credentials from jwt token"
         )
     
-    # Используем DAO вместо Service
-    user_dao = UserDAO()  # ✅ Правильно
-    user = await user_dao.get(db, user_id)  # ✅ Ищем по ID
+    user_dao = UserDAO()
+    user = await user_dao.get(db, user_id)
     
     if user is None:
         raise UserNotFoundException(user_id=user_id)
