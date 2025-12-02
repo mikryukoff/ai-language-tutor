@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from datetime import datetime
 
 
 class ReadingSchema(BaseModel):
@@ -16,22 +15,35 @@ class EssaySchema(BaseModel):
     model_config = {'from_attributes': True}
 
 
-class ReadingResultSchema(BaseModel):
-    attempt_id: int
-    question_number: int
+class ReadingQuestionAnswerSchema(BaseModel):
+    question: str
     user_answer: str
-    is_correct: bool
-    ai_feedback: str
 
     model_config = {'from_attributes': True}
 
 
-class EssayResultSchema(BaseModel):
+class ReadingAnswerResultSchema(ReadingQuestionAnswerSchema):
+    is_correct: bool
+    ai_feedback: str
+
+
+class ReadingResultSchema(BaseModel):
     attempt_id: int
-    user_essay: str
+    answers_result: list[ReadingAnswerResultSchema]
+
+    model_config = {'from_attributes': True}
+
+
+class EssayErrorsSchema(BaseModel):
     error_fragment: str
     error_type: str
     explanation: str
     correction: str | None = None
 
     model_config = {'from_attributes': True}
+
+
+class EssayResultSchema(EssaySchema):
+    attempt_id: int
+    user_essay: str
+    essay_result: list[EssayErrorsSchema]
