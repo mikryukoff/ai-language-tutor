@@ -28,7 +28,7 @@ class ReadingResult(Base):
     __tablename__ = "reading_results"
     
     attempt_id: Mapped[int] = mapped_column(ForeignKey("attempts.id"), nullable=False)
-    question_number: Mapped[int] = mapped_column(nullable=False)
+    question: Mapped[str] = mapped_column(String(100), nullable=False)
     user_answer: Mapped[str] = mapped_column(Text, nullable=False)
     is_correct: Mapped[bool] = mapped_column(nullable=False)
     ai_feedback: Mapped[str] = mapped_column(Text, nullable=True)
