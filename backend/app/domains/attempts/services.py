@@ -17,17 +17,14 @@ class AttemptService:
 
     async def create_attempt(self, user_id: int) -> AttemptWithExercisesSchema:
         """Создать попытку с рандомными упражнениями обоих типов"""
-        # Получаем случайные упражнения
         reading_exercise = await self.reading_exercise_dao.get_random(self.session)
         essay_exercise = await self.essay_exercise_dao.get_random(self.session)
         
-        # Проверяем, что оба упражнения найдены
         if not reading_exercise:
             raise ExerciseNotFoundException("No reading exercises available")
         if not essay_exercise:
             raise ExerciseNotFoundException("No essay exercises available")
         
-        # Получаем следующий номер попытки для пользователя
         attempt_num = await self._get_next_attempt_num(user_id)
         
         # Создаем попытку
@@ -43,7 +40,6 @@ class AttemptService:
         attempt_data["reading_exercise"] = reading_exercise
         attempt_data["essay_exercise"] = essay_exercise
         
-        # Возвращаем попытку с загруженными упражнениями
         return AttemptWithExercisesSchema.model_validate(attempt_data)
 
     async def get_attempt(self, user_id: int, attempt_num: int) -> AttemptSchema:
@@ -51,6 +47,26 @@ class AttemptService:
         if not attempt:
             raise AttemptNotFoundException(attempt_num, user_id)
         return AttemptSchema.model_validate(attempt)
+
+    async def get_attempt_with_exercises(self, user_id: int, attempt_num: int) -> AttemptWithExercisesSchema:
+        attempt = await self.attempt_dao.find_one_or_none(self.session, user_id=user_id, attempt_num=attempt_num)
+
+        if not attempt:
+            raise AttemptNotFoundException(attempt_num, user_id)
+
+        reading_exercise = await self.reading_exercise_dao.get(self.session, id=attempt.reading_exercise_id)
+        essay_exercise = await self.essay_exercise_dao.get(self.session, id=attempt.essay_exercise_id)
+
+        if not reading_exercise:
+            raise ExerciseNotFoundException("No reading exercises available")
+        if not essay_exercise:
+            raise ExerciseNotFoundException("No essay exercises available")
+
+        attempt = attempt.to_dict()
+        attempt["reading_exercise"] = reading_exercise
+        attempt["essay_exercise"] = essay_exercise
+        
+        return AttemptWithExercisesSchema.model_validate(attempt)
 
     async def _get_next_attempt_num(self, user_id: int) -> int:
         """Получить следующий номер попытки для пользователя"""
