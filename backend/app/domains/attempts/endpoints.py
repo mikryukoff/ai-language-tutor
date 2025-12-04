@@ -58,7 +58,7 @@ async def start_attempt(
     return attempt
 
 
-@router.post(
+@router.get(
     "/end",
     response_model=AttemptSchema,
     status_code=status.HTTP_200_OK,
