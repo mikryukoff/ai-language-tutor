@@ -7,8 +7,6 @@ from app.domains.users.services import UserService
 from app.domains.users.schemas import UserSchema, UserCreate, AuthResponse, UserAuth
 import app.core.exceptions.schemas as exc_models
 
-from app.api.dependencies import get_current_user
-
 
 router = APIRouter(
     prefix="/users",
