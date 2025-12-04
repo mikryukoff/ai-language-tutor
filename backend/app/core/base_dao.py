@@ -73,6 +73,24 @@ class BaseDAO(Generic[ModelType]):
         query = select(self.model).filter_by(**filter_by)
         result = await session.execute(query)
         return result.scalars().all()
+    
+    async def update(self, session: AsyncSession, instance: ModelType, **update_data) -> ModelType:
+        """Обновить существующую запись"""
+        try:
+            # Обновляем атрибуты объекта
+            for key, value in update_data.items():
+                if hasattr(instance, key):
+                    setattr(instance, key, value)
+            
+            # Коммитим изменения
+            session.add(instance)
+            await session.commit()
+            await session.refresh(instance)
+            return instance
+            
+        except SQLAlchemyError:
+            await session.rollback()
+            raise
 
     async def count(self, session: AsyncSession, **filters) -> int:
         """Посчитать количество записей"""
