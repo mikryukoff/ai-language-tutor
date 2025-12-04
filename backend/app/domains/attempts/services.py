@@ -46,8 +46,10 @@ class AttemptService:
 
     async def get_attempt(self, user_id: int, attempt_num: int) -> AttemptSchema:
         attempt = await self.attempt_dao.find_one_or_none(self.session, user_id=user_id, attempt_num=attempt_num)
+
         if not attempt:
             raise AttemptNotFoundException(attempt_num, user_id)
+
         return AttemptSchema.model_validate(attempt)
 
     async def get_attempt_with_exercises(self, user_id: int, attempt_num: int) -> AttemptWithExercisesSchema:
@@ -71,9 +73,17 @@ class AttemptService:
         return AttemptWithExercisesSchema.model_validate(attempt)
 
     async def end_attempt(self, user_id: int, attempt_num: int) -> AttemptSchema:
-        attempt = await self.get_attempt(user_id, attempt_num)
-        attempt.completed_at = datetime.utcnow()
-        return AttemptSchema.model_validate(attempt)
+        attempt = await self.attempt_dao.find_one_or_none(self.session, user_id=user_id, attempt_num=attempt_num)
+
+        if not attempt:
+            raise AttemptNotFoundException(attempt_num, user_id)
+
+        updated_attempt = await self.attempt_dao.update(
+            self.session,
+            instance=attempt,
+            completed_at=datetime.utcnow()
+        )
+        return AttemptSchema.model_validate(updated_attempt)
 
     async def _get_next_attempt_num(self, user_id: int) -> int:
         """Получить следующий номер попытки для пользователя"""
