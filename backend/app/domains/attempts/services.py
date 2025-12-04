@@ -7,6 +7,8 @@ from app.domains.exercises.dao import ReadingDAO, EssayDAO
 from app.core.exceptions.exercises import ExerciseNotFoundException
 from app.core.exceptions.attempts import AttemptNotFoundException
 
+from datetime import datetime
+
 
 class AttemptService:
     def __init__(self, session: AsyncSession) -> None:
@@ -67,6 +69,11 @@ class AttemptService:
         attempt["essay_exercise"] = essay_exercise
         
         return AttemptWithExercisesSchema.model_validate(attempt)
+
+    async def end_attempt(self, user_id: int, attempt_num: int) -> AttemptSchema:
+        attempt = await self.get_attempt(user_id, attempt_num)
+        attempt.completed_at = datetime.utcnow()
+        return AttemptSchema.model_validate(attempt)
 
     async def _get_next_attempt_num(self, user_id: int) -> int:
         """Получить следующий номер попытки для пользователя"""
