@@ -1,31 +1,48 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.domains.attempts.services import AttemptService
 from app.domains.exercises.services import ReadingService, EssayService
 from app.domains.exercises.schemas import (ReadingSchema,
                                            EssaySchema,
-                                           ReadingAnswerResultSchema,
                                            ReadingQuestionAnswerSchema,
                                            EssayResultSchema,
                                            ReadingResultSchema)
 from app.domains.users.schemas import UserSchema
 from app.api.dependencies import get_current_user
-from typing import Union
+import app.core.exceptions.schemas as exc_models
 
 
-router = APIRouter(prefix="/exercises" , tags=["exercises"])
-
-
-def get_service(
-    db: AsyncSession,
-    exercise: Union[ReadingSchema, EssaySchema] | None = None,
-    type: str | None = None
-):
-    if isinstance(exercise, ReadingSchema) or type == "reading":
-        return ReadingService(db)
-    elif isinstance(exercise, EssaySchema) or type == "essay":
-        return EssayService(db)
+router = APIRouter(
+    prefix="/exercises",
+    tags=["exercises"], 
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": exc_models.UnauthorizedErrorModel,
+            "description": "Authentication required"
+        },
+        status.HTTP_403_FORBIDDEN: {
+            "model": exc_models.ForbiddenErrorModel, 
+            "description": "Insufficient permissions"
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "model": exc_models.NotFoundErrorModel,
+            "description": "Exercise not found"
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": exc_models.ConflictErrorModel,
+            "description": "Resource conflict"
+        },
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": exc_models.ValidationErrorResponseModel,
+            "description": "Validation error in exercise data"
+        },
+        status.HTTP_500_INTERNAL_SERVER_ERROR: {
+            "model": exc_models.BaseErrorResponseModel,
+            "description": "Internal server error"
+        }
+    }
+)
 
 
 @router.post(
@@ -91,6 +108,7 @@ async def create_batch_essay_exercises(
 @router.post(
     "/reading/result",
     response_model=ReadingResultSchema,
+    status_code=status.HTTP_200_OK,
     summary="Check reading answers",
     description="Check answers for reading comprehension exercise"
 )
@@ -121,6 +139,7 @@ async def check_reading_result(
 @router.post(
     "/essay/result",
     response_model=EssayResultSchema,
+    status_code=status.HTTP_200_OK,
     summary="Check essay",
     description="Check essay for errors and get feedback"
 )
