@@ -1,0 +1,72 @@
+[
+  {
+    "content": "I’m Mike. I’m nine. I have got a nice black cat. It can jump and run. But I haven’t got a dog and I’m sad. This is Ron. He is three. He has got a little red fish. The fish is nice. It can swim. Ron is happy. This is Jill. She has got five little kittens. Jill is happy, too.",
+    "questions": {
+      "question 1": "Is Mike nine?",
+      "question 2": "Has Mike got a nice black cat?",
+      "question 3": "Can the cat jump and run?",
+      "question 4": "Has Ron got a little red fish?",
+      "question 5": "Is Jill happy?"
+    }
+  },
+  {
+    "content": "I’m John. I have got a nice black dog. It can jump and run. I’m happy. This is Nick. He has got a frog. The frog is little and green. It can jump and swim. But Nick hasn’t got a dog and he is sad. This is Jean. She has got a funny parrot. It can fly. Jean is happy, too.",
+    "questions": {
+      "question 1": "Has John got a nice black dog?",
+      "question 2": "Can the frog swim?",
+      "question 3": "Is Nick happy?",
+      "question 4": "Has Jean got a parrot?",
+      "question 5": "Can the parrot fly?"
+    }
+  },
+  {
+    "content": "It’s a carnival time. We are at the party. We have got funny costumes. Kate is a star. Jack is a parrot. Tom is a clown. Jill is a cat. The music is nice. The children can dance. The children can play and sing. Are we happy? Yes, we are very happy.",
+    "questions": {
+      "question 1": "Are they at the party?",
+      "question 2": "Have they got funny costumes?",
+      "question 3": "Is Tom a parrot?",
+      "question 4": "Can the children play and sing?",
+      "question 5": "Are the children happy?"
+    }
+  },
+  {
+    "content": "I’m a sweet princess. I like sweets. I eat them every day. I like cake. I don’t like fish. I like jelly, but I don’t like meat. I like chocolate. I don’t like hot dogs. I like ice-cream. I don’t like bread. I drink juice. I don’t drink milk. What do you like? What do you eat? What do you drink?",
+    "questions": {
+      "question 1": "Does the sweet princess like sweets?",
+      "question 2": "Does she like fish?",
+      "question 3": "Does she drink milk?",
+      "question 4": "Does she like ice-cream?",
+      "question 5": "Does she like bread?"
+    }
+  },
+  {
+    "content": "Mrs Mouse has got three children, Billy, Becky and Bobby. One day, Mrs Mouse tells her children to go out and play. “Go now, children. But be careful. Do not go near the field. Old Black Cat lives there!” But Billy, Becky and Bobby go to the field and play there. Suddenly, Billy stands up and says, “I can hear something. Old Black Cat is coming!” So Billy, Becky and Bobby run away very fast. “Quickly! In here!” says Becky. And the three little mice go into a big bag of flour. Old Black Cat goes away. The three little mice come out of the bag. There is flour in their ears and in their mouths. At last Billy, Becky and Bobby go back home. “Shoo!” says Mrs Mouse. “You don’t live here. My children are grey, not white!” The three little mice go away. They are very sad. Just then the rain comes down and washes the flour away. “We’re all grey again!” says Billy. “We can go home now,” says Becky. “Hurrah!” says Bobby.",
+    "questions": {
+      "question 1": "How many children has Mrs Mouse got?",
+      "question 2": "Where do the mice go to play?",
+      "question 3": "Who lives near the field?",
+      "question 4": "Why do the mice go into the bag?",
+      "question 5": "What washes the flour away?"
+    }
+  },
+  {
+    "content": "One day, Freddy the Fox goes to see Betty the Bear. Betty is in her garden. “Can I use your garden, dear Betty? I want to plant some carrots.” “But how can we divide them when they are ready?” Betty asks. “You can take the tops and I can take the roots,” Freddy answers. When the carrots are ready, Betty calls Freddy. “The tops are for you and the roots are for me.” “This is not fair!” says Betty the Bear. Freddy comes again and asks for another favour. “I want to plant some melons.” “This time I want the roots,” says Betty. When the melons are ready, Freddy cuts off the melons and puts them in his bag. “You can have the roots,” he says. Betty is very angry.",
+    "questions": {
+      "question 1": "Who goes to see Betty the Bear?",
+      "question 2": "What does Freddy want to plant first?",
+      "question 3": "What part does Betty get?",
+      "question 4": "What does Freddy plant next?",
+      "question 5": "Is Betty happy in the end?"
+    }
+  },
+  {
+    "content": "Here comes Ounce Mouse. She sees a glove and she climbs into it and sits there. Jog Frog comes hopping up. He stops and says: “Hello, there! Who is living in this glove?” “I am Ounce Mouse. Who are you?” “Jog Frog. Let me in!” “All right. Jump in!” Habit Rabbit comes hopping up. He stops and says: “Hello, there! Who is living in this glove?” “We are Ounce Mouse and Jog Frog. And who are you?” “Habit Rabbit. Can I come in?” “All right. Jump in!” Box Fox comes running up. He stops and says: “Hello, there! Who is living in this glove?” “We are Ounce Mouse, Jog Frog and Habit Rabbit. And who are you?” “Box Fox. Is there any room for me?” “All right. Jump in!” Hair Bear comes walking by. He stops and says: “Hello, there! Who is living in this glove?” “We are Ounce Mouse, Jog Frog, Habit Rabbit and Box Fox. And who are you?” “Hair Bear. And I know you can make room for me!” “All right. Get in!” So Hair Bear gets inside too. Now there are five animals in the glove. Suddenly, a hunter comes by. He sees the glove move, and bang! — he fires his gun. The glove bursts and the five friends run away.",
+    "questions": {
+      "question 1": "Who finds the glove first?",
+      "question 2": "Who comes next?",
+      "question 3": "How many animals get inside the glove?",
+      "question 4": "What happens at the end of the story?",
+      "question 5": "Why do the animals run away?"
+    }
+  }
+]

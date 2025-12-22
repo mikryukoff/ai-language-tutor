@@ -91,3 +91,19 @@ async def get_user(
     """Получить пользователя по ID"""
     service = UserService(db)
     return await service.get_user_info(user_id)
+
+
+@router.delete("/{user_id}", response_model=UserSchema)
+async def delete_user(
+    user_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """Удалить пользователя по ID"""
+    service = UserService(db)
+    return await service.delete_user(user_id)
+
+
+@router.delete("/")
+async def delete_all_users(db: AsyncSession = Depends(get_db)):
+    service = UserService(db)
+    return await service.delete_all_users()

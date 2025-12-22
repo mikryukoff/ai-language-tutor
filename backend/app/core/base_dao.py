@@ -1,4 +1,4 @@
-from sqlalchemy import select, func
+from sqlalchemy import select, func, delete
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Type, TypeVar, Generic, Optional
@@ -101,7 +101,45 @@ class BaseDAO(Generic[ModelType]):
         return result.scalar_one()
 
     async def get_random(self, session: AsyncSession) -> Optional[ModelType]:
-        """Получить случайнуб запись"""
+        """Получить случайную запись"""
         query = select(self.model).order_by(func.random()).limit(1)
         result = await session.execute(query)
         return result.scalar_one_or_none()
+
+    async def delete_many(self, session: AsyncSession, **filters) -> int:
+        """Удалить несколько записей по фильтру"""
+        try:
+            # Создаем запрос на удаление с фильтрами
+            stmt = delete(self.model)
+            
+            if filters:
+                stmt = stmt.filter_by(**filters)
+            
+            result = await session.execute(stmt)
+            await session.commit()
+            
+            # rowcount возвращает количество затронутых строк
+            return result.rowcount
+            
+        except SQLAlchemyError as e:
+            await session.rollback()
+            raise e
+
+    async def delete_all(self, session: AsyncSession) -> int:
+        """Удалить все записи в таблице"""
+        return await self.delete_many(session)
+
+    async def delete(self, session: AsyncSession, **filter_by) -> Optional[ModelType]:
+        """Удалить запись если она существует (проверка + удаление)"""
+        instance = await self.find_one_or_none(session, **filter_by)
+        
+        if not instance:
+            return None
+        
+        try:
+            await session.delete(instance)
+            await session.commit()
+            return instance
+        except SQLAlchemyError as e:
+            await session.rollback()
+            raise e
