@@ -3,7 +3,7 @@ from datetime import timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.users.dao import UserDAO
-from app.domains.users.schemas import UserCreate, UserInDB, AuthResponse
+from app.domains.users.schemas import UserCreate, UserInDB, AuthResponse, UserSchema
 
 from app.core.exceptions.users import UserAlreadyExistsException, UserNotFoundException
 from app.core.exceptions.auth import InvalidCredentialsException
@@ -81,3 +81,15 @@ class UserService:
         """Получить всех пользователей"""
         users = await self.user_dao.get_all(self.session, skip=skip, limit=limit)
         return [UserInDB.model_validate(user) for user in users]
+
+    async def delete_user(self, id: int) -> UserSchema:
+        """Удалить пользователя"""
+        user = await self.user_dao.delete(self.session, id=id)
+        if not user:
+            raise UserNotFoundException(user_id=id)
+        return UserSchema.model_validate(user)
+
+    async def delete_all_users(self) -> dict[str, int]:
+        """Удалить пользователя"""
+        users_count = await self.user_dao.delete_all(self.session)
+        return {"deleted_users_count": users_count}
