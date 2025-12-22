@@ -165,3 +165,16 @@ async def check_essay_result(
         user_essay=user_essay,
         attempt_id=attempt.id
     )
+
+
+@router.delete("/reading")
+async def delete_all_reading_exercises(db: AsyncSession = Depends(get_db)):
+    """Удалить все упражнения на чтение"""
+    service = ReadingService(db)
+    return await service.delete_all()
+
+@router.delete("/essay")
+async def delete_all_essay_exercises(db: AsyncSession = Depends(get_db)):
+    """Удалить все упражнения на чтение"""
+    service = EssayService(db)
+    return await service.delete_all()

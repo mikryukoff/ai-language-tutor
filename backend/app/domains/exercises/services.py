@@ -25,6 +25,9 @@ class ExerciseService:
             exercise_data = await self.dao.create(self.session, **exercise_data)
             return exercise.model_validate(exercise_data)
 
+    async def delete_all(self):
+        self.dao.delete_all(self.session)
+
 
 class ReadingService(ExerciseService):
     def __init__(self, session: AsyncSession) -> None:
