@@ -3,6 +3,7 @@ from speech_to_text import transcribe_audio, check_audio_quality
 from grammar_checker import check_grammar
 from spacy_analyzer import SpacyAnalyzer
 from semantic_analyzer import HFSemanticAnalyzer
+from grammar_checker_ml import HFGrammarAnalyzer
 
 
 def main():
@@ -19,27 +20,19 @@ def main():
     print(text)
 
     print("\n=== ГРАММАТИКА ===")
-    grammar_result = check_grammar(text)
 
-    if grammar_result["status"] != "success":
-        print("Проверка грамматики недоступна")
+    grammar = HFGrammarAnalyzer()
+    result = grammar.analyze_grammar(text)
+
+    if result["status"] == "success":
+        print(f"🔴 Найдено ошибок: {result['total_errors']}")
+
+        for e in result["errors"]:
+            print(f"- ❌ {e['error']}")
+            print(f"  💬 {e['problem']}")
+            print(f"  💡 {e['suggestion']}")
     else:
-        errors = grammar_result["errors"]
-
-        if not errors:
-            print("Грамматических ошибок не найдено")
-        else:
-            print(f"Найдено ошибок: {len(errors)}")
-            for e in errors:
-                suggestion = (
-                    ", ".join(e["suggestions"][:3])
-                    if e["suggestions"]
-                    else "— нет предложений —"
-                )
-
-                print(f"- ❌ {e['error']}")
-                print(f"  💬 {e['message']}")
-                print(f"  💡 Варианты: {suggestion}")
+        print("❌ Грамматический анализ недоступен")
 
     print("\n=== ЛИНГВИСТИКА ===")
     
@@ -84,7 +77,6 @@ def main():
         for i, issue in enumerate(result["issues"], 1):
             fragment = issue.get("text_fragment", "— не указано —")
             print(f"\n{i}. {issue.get('type', 'UNKNOWN').upper()}")
-            # print(f"   Фрагмент: {fragment}")
             print(f"   Проблема: {issue.get('problem', '—')}")
             print(f"   Пример: {issue.get('example_fix', '—')}")
 
