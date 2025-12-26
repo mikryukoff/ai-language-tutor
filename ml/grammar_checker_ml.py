@@ -48,11 +48,11 @@ class HFGrammarAnalyzer:
         prompt = self._create_prompt(text)
 
         for model_id in self.models:
-            print(f"\n🤖 Grammar model: {model_id}")
+            print(f"\n Grammar model: {model_id}")
 
             for attempt in range(self.max_retries_per_model):
                 try:
-                    print(f"🔍 Attempt {attempt + 1}/{self.max_retries_per_model}")
+                    print(f" Attempt {attempt + 1}/{self.max_retries_per_model}")
 
                     response = self._call_api(prompt, model_id, attempt)
                     response.raise_for_status()
@@ -74,7 +74,7 @@ class HFGrammarAnalyzer:
                     time.sleep(wait)
 
                 except (requests.RequestException, ValueError, json.JSONDecodeError) as e:
-                    print(f"⚠️ Model error: {e}")
+                    print(f" Model error: {e}")
                     break
 
         return {
