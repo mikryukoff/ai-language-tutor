@@ -77,7 +77,6 @@ def main():
         for i, issue in enumerate(result["issues"], 1):
             fragment = issue.get("text_fragment", "— не указано —")
             print(f"\n{i}. {issue.get('type', 'UNKNOWN').upper()}")
-            # print(f"   Фрагмент: {fragment}")
             print(f"   Проблема: {issue.get('problem', '—')}")
             print(f"   Пример: {issue.get('example_fix', '—')}")
 
