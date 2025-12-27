@@ -1,12 +1,22 @@
 import subprocess
 import os
 import wave
+from dotenv import load_dotenv
 
+load_dotenv()
 
 def transcribe_audio(audio_file="my_recording.wav"):
+    WHISPER_BIN = os.getenv("WHISPER_BIN")
+    MODEL = os.getenv("MODEL")
 
-    WHISPER_BIN = "/Users/vladsudoplatov/VsCODE Project/PP_5/whisper.cpp/build/bin/whisper-cli"
-    MODEL = "/Users/vladsudoplatov/VsCODE Project/PP_5/whisper.cpp/models/ggml-small.en.bin"
+    if not WHISPER_BIN or not MODEL:
+        raise RuntimeError("WHISPER_BIN or WHISPER_MODEL not set in .env")
+
+    if not os.path.exists(WHISPER_BIN):
+        raise FileNotFoundError(f"WHISPER_BIN not found: {WHISPER_BIN}")
+
+    if not os.path.exists(MODEL):
+        raise FileNotFoundError(f"WHISPER_MODEL not found: {MODEL}")
 
     cmd = [
         str(WHISPER_BIN),
