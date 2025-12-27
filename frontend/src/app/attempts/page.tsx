@@ -11,6 +11,11 @@ type Attempt = {
     completed_at: string | null;
 };
 
+const STUB_ATTEMPTS: Attempt[] = [
+    { attempt_num: 3, completed_at: "2024-11-02 14:22" },
+    { attempt_num: 2, completed_at: "2024-10-28 09:10" },
+];
+
 const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 const MAX_HISTORY_TO_TRY = 50;
@@ -123,6 +128,9 @@ export default function AttemptsPage() {
         }
     }, [authHeader, router]);
 
+    const hasRealData = attempts.length > 0;
+    const displayAttempts = hasRealData ? attempts : STUB_ATTEMPTS;
+
     return (
         <main className="min-h-screen bg-[#eef4fb] text-slate-800 flex flex-col">
             <Header />
@@ -142,6 +150,11 @@ export default function AttemptsPage() {
 
                 <div className="space-y-4">
                     <h1 className="text-2xl font-semibold">История попыток</h1>
+                    <div className="rounded-md border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">
+                        Если сервер недоступен или вы не авторизованы, ниже показаны примеры
+                        попыток (заглушка). После входа здесь появятся ваши реальные
+                        попытки.
+                    </div>
                     {error && (
                         <div className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
                             {error}
@@ -156,12 +169,8 @@ export default function AttemptsPage() {
 
                         {isLoading ? (
                             <div className="px-6 py-4 text-slate-600">Загружаем историю...</div>
-                        ) : attempts.length === 0 ? (
-                            <div className="px-6 py-4 text-slate-600">
-                                История пока пуста. Начните первую попытку.
-                            </div>
                         ) : (
-                            attempts.map((attempt, idx) => (
+                            displayAttempts.map((attempt, idx) => (
                                 <div
                                     key={attempt.attempt_num}
                                     className={`grid grid-cols-[2fr_1fr_1fr] items-center px-6 py-4 text-base ${
@@ -182,7 +191,7 @@ export default function AttemptsPage() {
                                     </div>
                                     <div className="flex justify-center">
                                         <Link
-                                            href={`/exercise?attempt=${attempt.attempt_num}`}
+                                            href={`/attempts/${attempt.attempt_num}`}
                                             className="text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900"
                                         >
                                             Статистика

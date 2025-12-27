@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header } from "@/components/ui/header";
 import { Button } from "@/components/ui/button";
-import { API_BASE_URL, buildAuthHeaders, getToken } from "@/lib/api";
+import { buildAuthHeaders, getToken } from "@/lib/api";
 
 type ReadingExercise = {
     content: string;
@@ -50,11 +50,11 @@ type EssayResultResponse = {
 
 const STUB_READING_EXERCISE: ReadingExercise = {
     content:
-        "London is one of the most visited cities in the world. People come to see its museums, parks, and the famous River Thames. The weather is often rainy, so locals always carry an umbrella.",
+        "My Weekend\nLast Saturday I went to the zoo with my family. We saw lions, monkeys and a big elephant. My favourite animal was the monkey because it was very funny. After the zoo, we ate ice cream and walked in the park. It was a great day!",
     questions: {
-        "1": "Почему люди приезжают в Лондон?",
-        "2": "Что часто делают местные жители из-за погоды?",
-        "3": "Как называется река в Лондоне?",
+        "1": "Where did the girl go on Saturday?",
+        "2": "Which animal was her favourite?",
+        "3": "What did the family eat after the zoo?",
     },
 };
 
@@ -70,7 +70,92 @@ const STUB_ATTEMPT: AttemptResponse = {
 };
 
 const DEFAULT_ESSAY_TEXT =
-    "Hi Alex! My name is Anna and I study at a language school. I really like art and museums. I didn’t went to the museum last weekend, however I am loving the paintings there. Also yesterday I visited a new exhibition with my classmates, and it was very interesting. We saw many pictures, but one of them was extremely beautiful, it really impressed me. The guide told us about artists, but some facts were pretty boring, so we didn’t listen carefully. Next month I plan to visit another museum, because I want to learn more about modern art.";
+    "Hi Alex! My name is Anna and I study at a language school. I really like art and museums. I didn’t went to the museum last weekend, however I am loving the paintings there. Also yesterday I visited a new exibition with my classmates, and it was very interesting. We saw many pictures, but one of them was extremly beautiful, it really impresseded me. The guide told us about artists, but some facts were pretty boring, so we didn’t listened carefully. Next month I plan to visit another museum, because I want to learn more about modern art.";
+
+const STUB_READING_RESULTS: ReadingAnswerResult[] = [
+    {
+        question: "Where did the girl go on Saturday?",
+        user_answer: "to the park",
+        is_correct: false,
+    },
+    {
+        question: "Which animal was her favourite?",
+        user_answer: "the monkey",
+        is_correct: true,
+    },
+    {
+        question: "What did the family eat after the zoo?",
+        user_answer: "ice cream",
+        is_correct: true,
+    },
+];
+
+const STUB_ESSAY_RESULT: EssayResultResponse = {
+    essay_theme: STUB_ESSAY_EXERCISE.essay_theme,
+    essay_rules: STUB_ESSAY_EXERCISE.essay_rules,
+    attempt_id: 1,
+    user_essay: DEFAULT_ESSAY_TEXT,
+    essay_result: [],
+};
+
+const STUB_ESSAY_FEEDBACK = [
+    {
+        title: "Грамматические ошибки",
+        color: "text-purple-600",
+        items: [
+            {
+                fragment: "didn’t went",
+                explanation:
+                    "После didn’t ставим глагол в начальной форме (V1). Слово went — прошедшая форма, поэтому неверно.",
+                correction: "didn’t go",
+            },
+            {
+                fragment: "I am loving",
+                explanation:
+                    "Глагол love — статичный, почти не используется в Continuous. Лучше описать состояние, а не процесс.",
+                correction: "I love the paintings there",
+            },
+            {
+                fragment: "didn’t listened",
+                explanation:
+                    "С did используем базовую форму без -ed. Двойной суффикс (-ed + -ed) невозможен.",
+                correction: "didn’t listen",
+            },
+        ],
+    },
+    {
+        title: "Лексические ошибки",
+        color: "text-orange-500",
+        items: [
+            {
+                fragment: "interessing",
+                explanation: "Правильно — interesting, одна t и без лишней s.",
+                correction: "interesting",
+            },
+            {
+                fragment: "boringful",
+                explanation: "Такого слова нет, используйте boring.",
+                correction: "boring",
+            },
+        ],
+    },
+    {
+        title: "Орфографические ошибки",
+        color: "text-red-500",
+        items: [
+            {
+                fragment: "exibition",
+                explanation: "Пропущена буква h после x. Верно: ex-h-ibition.",
+                correction: "exhibition",
+            },
+            {
+                fragment: "extremly",
+                explanation: "Нужна буква e перед суффиксом -ly. Структура: extreme + ly.",
+                correction: "extremely",
+            },
+        ],
+    },
+];
 
 export default function ExercisePage() {
     const [token, setToken] = useState<string | null>(null);
@@ -112,7 +197,14 @@ export default function ExercisePage() {
 
             const initialAnswers: Record<string, string> = {};
             Object.keys(data.reading_exercise.questions).forEach((key) => {
-                initialAnswers[key] = "";
+                initialAnswers[key] =
+                    key === "1"
+                        ? "to the park"
+                        : key === "2"
+                        ? "the monkey"
+                        : key === "3"
+                        ? "ice cream"
+                        : "";
             });
             setReadingAnswers(initialAnswers);
             setEssayText(DEFAULT_ESSAY_TEXT);
@@ -200,14 +292,8 @@ export default function ExercisePage() {
         if (!attempt) return;
         setIsEnding(true);
         setError(null);
-        const readingResultsStub: ReadingAnswerResult[] = Object.entries(
-            attempt.reading_exercise.questions
-        ).map(([key, question], idx) => ({
-            question,
-            user_answer: readingAnswers[key] || "—",
-            is_correct: idx % 2 === 0,
-        }));
-        setReadingResult(readingResultsStub);
+        setReadingResult(STUB_READING_RESULTS);
+        setEssayResult(STUB_ESSAY_RESULT);
         setInfo("Результаты проверки (заглушка): отмечено, что верно, а что нет.");
         setIsEnding(false);
     };
@@ -259,13 +345,8 @@ export default function ExercisePage() {
                                             <input
                                                 type="text"
                                                 value={readingAnswers[key] ?? ""}
-                                                onChange={(e) =>
-                                                    setReadingAnswers((prev) => ({
-                                                        ...prev,
-                                                        [key]: e.target.value,
-                                                    }))
-                                                }
-                                                className="w-full rounded-md border border-[#c3d2f1] bg-white/80 px-3 py-2 text-base text-slate-800 placeholder:text-slate-400 shadow-sm focus:border-[#4c87ff] focus:outline-none focus:ring-2 focus:ring-[#4c87ff]/30"
+                                                readOnly
+                                                className="w-full rounded-md border border-[#c3d2f1] bg-white/80 px-3 py-2 text-base text-slate-800 placeholder:text-slate-400 shadow-sm"
                                             />
                                         </div>
                                     )
@@ -274,9 +355,9 @@ export default function ExercisePage() {
 
                         {readingResult && (
                             <div className="rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm space-y-3">
-                                <h3 className="text-lg font-semibold">Результаты чтения</h3>
+                                <h3 className="text-lg font-semibold">Результаты чтения (заглушка)</h3>
                                 <ul className="space-y-3 text-sm">
-                                    {readingResult.map((item, idx) => (
+                                    {(readingResult ?? STUB_READING_RESULTS).map((item, idx) => (
                                         <li key={idx} className="space-y-1">
                                             <p className="font-medium text-slate-900">
                                                 {item.question}
@@ -320,9 +401,16 @@ export default function ExercisePage() {
                                     "Правила для упражнения (заглушка)"}
                             </p>
                             <p className="text-sm text-slate-600">
-                                Можно ввести текст вручную или надиктовать через микрофон (заглушка).
+                                Введите текст вручную; ниже показаны примеры результата (заглушка).
                             </p>
                         </div>
+
+                        <textarea
+                            value={essayText}
+                            rows={8}
+                            onChange={(e) => setEssayText(e.target.value)}
+                            className="w-full rounded-lg border border-[#2e3b4f] bg-white px-4 py-3 text-base text-slate-800 shadow-sm"
+                        />
 
                         <div className="flex flex-wrap items-center gap-3">
                             <Button
@@ -347,40 +435,32 @@ export default function ExercisePage() {
                             )}
                         </div>
 
-                        <textarea
-                            value={essayText}
-                            rows={8}
-                            onChange={(e) => setEssayText(e.target.value)}
-                            className="w-full rounded-lg border border-[#2e3b4f] bg-white px-4 py-3 text-base text-slate-800 shadow-sm"
-                        />
-
                         {essayResult && (
-                            <div className="rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm space-y-3">
-                                <h3 className="text-lg font-semibold">Результаты эссе</h3>
-                                <div className="space-y-2 text-sm text-slate-800">
-                                    {essayResult.essay_result.length === 0 && (
-                                        <p>Ошибок не найдено.</p>
-                                    )}
-                                    {essayResult.essay_result.map((item, idx) => (
-                                        <div
-                                            key={`${item.error_fragment}-${idx}`}
-                                            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2"
-                                        >
-                                            <p className="font-medium text-red-700">
-                                                Фрагмент: {item.error_fragment}
-                                            </p>
-                                            <p className="text-slate-700">
-                                                Тип: {item.error_type}
-                                            </p>
-                                            <p className="text-slate-700">
-                                                Объяснение: {item.explanation}
-                                            </p>
-                                            <p className="text-green-700">
-                                                Правильно: {item.correction}
-                                            </p>
+                            <div className="rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm space-y-4">
+                                <h3 className="text-lg font-semibold">Результаты эссе (заглушка)</h3>
+                                {STUB_ESSAY_FEEDBACK.map((block, idx) => (
+                                    <div key={block.title} className="space-y-2">
+                                        <h4 className={`text-base font-semibold ${block.color}`}>
+                                            {block.title}
+                                        </h4>
+                                        <div className="space-y-3 text-sm text-slate-800">
+                                            {block.items.map((item, innerIdx) => (
+                                                <div
+                                                    key={`${idx}-${innerIdx}`}
+                                                    className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2"
+                                                >
+                                                    <p className="font-medium underline">
+                                                        {item.fragment}
+                                                    </p>
+                                                    <p>{item.explanation}</p>
+                                                    <p className="text-green-700">
+                                                        Правильно: {item.correction}
+                                                    </p>
+                                                </div>
+                                            ))}
                                         </div>
-                                    ))}
-                                </div>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>
