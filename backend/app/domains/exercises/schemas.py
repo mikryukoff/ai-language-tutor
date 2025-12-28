@@ -47,3 +47,5 @@ class EssayResultSchema(EssaySchema):
     attempt_id: int
     user_essay: str
     essay_result: list[EssayErrorsSchema]
+    word_count: int | None = None
+    target_words: int | None = None

@@ -17,7 +17,7 @@ router = APIRouter(
             "description": "Authentication required"
         },
         status.HTTP_403_FORBIDDEN: {
-            "model": exc_models.ForbiddenErrorModel, 
+            "model": exc_models.ForbiddenErrorModel,
             "description": "Insufficient permissions"
         },
         status.HTTP_404_NOT_FOUND: {
@@ -37,7 +37,7 @@ router = APIRouter(
             "description": "Internal server error"
         }
     }
-    )
+)
 
 
 @router.post(
@@ -51,10 +51,9 @@ async def start_attempt(
     current_user: UserSchema = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Начать новую попытку с рандомными упражнениями"""
+    """Создать новую попытку и вернуть упражнения"""
     service = AttemptService(db)
     attempt = await service.create_attempt(current_user.id)
-    
     return attempt
 
 
@@ -70,16 +69,15 @@ async def end_attempt(
     current_user: UserSchema = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Закончить попытку"""
+    """Закрыть попытку"""
     service = AttemptService(db)
     attempt = await service.end_attempt(current_user.id, attempt_num)
-    
     return attempt
 
 
 @router.get(
     "/{attempt_num}",
-    response_model=AttemptSchema,
+    response_model=AttemptWithExercisesSchema,
     status_code=status.HTTP_200_OK,
     summary="Get attempt details",
     description="Get attempt details with exercises"
@@ -89,7 +87,7 @@ async def get_attempt(
     current_user: UserSchema = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Получить детали попытки"""
+    """Получить попытку с упражнениями"""
     service = AttemptService(db)
-    attempt = await service.get_attempt(user_id=current_user.id, attempt_num=attempt_num)
+    attempt = await service.get_attempt_with_exercises(user_id=current_user.id, attempt_num=attempt_num)
     return attempt

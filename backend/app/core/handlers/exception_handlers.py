@@ -47,7 +47,8 @@ async def validation_exception_handler(
     errors = []
     for error in exc.errors():
         errors.append({
-            "loc": error["loc"],
+            # Приводим элементы локации к строкам, чтобы соответствовать схеме ответа
+            "loc": [str(part) for part in error["loc"]],
             "msg": error["msg"],
             "type": error["type"]
         })
