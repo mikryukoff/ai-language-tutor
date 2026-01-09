@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Полиглот Tutor — фронтенд
 
-## Getting Started
+Фронтенд — Next.js 14 (App Router). Предназначен для работы с бекендом `http://localhost:8000/api/v1` и ML‑сервисом (диктовка/транскрибация).
 
-First, run the development server:
+## Требования
+- Node.js 18+ (или версия, подходящая под текущий `package.json`)
+- pnpm / npm / yarn / bun — выбирайте один пакетный менеджер
+- Заполненный `.env` в папке `frontend` с базовым URL API:
+  ```
+  NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
+  ```
+  Остальные переменные при необходимости добавляйте сюда.
 
+## Установка
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install   # или npm install / yarn / bun install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Запуск
+```bash
+pnpm dev   # или npm run dev / yarn dev / bun dev
+```
+Приложение поднимется на `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Основные страницы
+- `/login`, `/register` — аутентификация.
+- `/attempts` — список попыток; отсюда можно начать новую или открыть существующую.
+- `/exercise?attempt={num}` — выполнение попытки (чтение + диктовка эссе). Доступно управление диктовкой, сброс, отправка ответов, завершение попытки.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Типовые проблемы
+- Если видите заглушку «Упражнение по чтению недоступно» или «Правила недоступны» — либо в localStorage лежит старый `current_attempt`, либо у попытки нет связанных упражнений. Очистите `localStorage` и создайте новую попытку, либо убедитесь, что бэк отдаёт упражнения.
+- При использовании микрофона убедитесь, что браузер (Chrome) разрешил доступ к SpeechRecognition.
 
-## Learn More
+## Полезные команды
+- `pnpm lint` — линтинг (если настроен).
+- `pnpm build` — сборка в прод.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Структура
+- `src/app/*` — страницы (App Router).
+- `src/lib/api.ts` — клиентские вызовы к API.
+- `src/components/ui` — UI-компоненты (кнопки, шапка и т.п.).

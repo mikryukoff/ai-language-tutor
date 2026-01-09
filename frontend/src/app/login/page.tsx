@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { API_BASE_URL, saveToken } from "@/lib/api";
+import { loginUser, saveToken } from "@/lib/api";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -19,26 +19,14 @@ export default function LoginPage() {
         setError(null);
 
         try {
-            const response = await fetch(`${API_BASE_URL}/users/authorization`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ login, password }),
-            });
-
-            if (!response.ok) {
-                throw new Error("Не удалось авторизоваться. Проверьте логин и пароль.");
-            }
-
-            const data = await response.json();
+            const data = await loginUser(login.trim(), password);
             saveToken(data.access_token);
             router.push("/exercise");
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Неизвестная ошибка при авторизации"
+                    : "Не удалось выполнить вход. Проверьте данные и попробуйте снова."
             );
         } finally {
             setIsLoading(false);
@@ -54,10 +42,7 @@ export default function LoginPage() {
             </header>
 
             <section className="mx-auto w-full px-4 md:px-12 lg:px-20 xl:px-[200px] 2xl:px-[240px] py-12 flex flex-col lg:flex-row gap-10 items-start">
-                <form
-                    className="flex-1 space-y-6"
-                    onSubmit={handleSubmit}
-                >
+                <form className="flex-1 space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-4">
                         <input
                             type="text"
@@ -94,7 +79,7 @@ export default function LoginPage() {
                             onClick={() => router.push("/register")}
                             className="bg-[#a9c2ff] hover:bg-[#8fb0ff] text-slate-800 text-2xl font-medium px-8 py-3 rounded-2xl shadow"
                         >
-                            Зарегистрироваться
+                            Регистрация
                         </Button>
                     </div>
                 </form>
@@ -102,7 +87,7 @@ export default function LoginPage() {
                 <div className="flex-1 flex justify-center">
                     <Image
                         src="/login-hero.png"
-                        alt="Иллюстрация авторизации"
+                        alt="Девушка с ноутбуком"
                         width={360}
                         height={320}
                         className="max-w-full h-auto"
