@@ -6,6 +6,7 @@ from app.domains.attempts.models import Attempt
 from app.domains.exercises.dao import ReadingDAO, EssayDAO
 from app.core.exceptions.exercises import ExerciseNotFoundException
 from app.core.exceptions.attempts import AttemptNotFoundException
+from app.core.load_exercises import load_exercises
 
 from datetime import datetime
 
@@ -19,6 +20,12 @@ class AttemptService:
 
     async def create_attempt(self, user_id: int) -> AttemptWithExercisesSchema:
         """Создать попытку с рандомными упражнениями обоих типов"""
+        reading_exercise = await self.reading_exercise_dao.find_one_or_none(self.session)
+        essay_exercise = await self.essay_exercise_dao.find_one_or_none(self.session)
+
+        if not reading_exercise and not essay_exercise:
+            await load_exercises(self.session)
+
         reading_exercise = await self.reading_exercise_dao.get_random(self.session)
         essay_exercise = await self.essay_exercise_dao.get_random(self.session)
         
