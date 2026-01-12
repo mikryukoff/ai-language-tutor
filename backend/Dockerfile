@@ -11,7 +11,8 @@ RUN apk add --no-cache \
     libffi-dev \
     openssl-dev \
     make \
-    mariadb-dev
+    mariadb-dev \
+    netcat-openbsd
 
 RUN pip install --no-cache-dir uv
 COPY --chown=appuser:appuser backend/pyproject.toml backend/uv.lock ./
