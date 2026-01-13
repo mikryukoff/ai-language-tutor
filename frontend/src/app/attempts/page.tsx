@@ -139,9 +139,8 @@ export default function AttemptsPage() {
                     )}
 
                     <div className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
-                        <div className="grid grid-cols-[2fr_1fr_1fr] bg-[#f3f7ff] px-6 py-3 text-base font-semibold text-slate-800">
+                        <div className="grid grid-cols-[2fr_1fr] bg-[#f3f7ff] px-6 py-3 text-base font-semibold text-slate-800">
                             <span>Попытка</span>
-                            <span className="text-center">Статус</span>
                             <span className="text-center">Детали</span>
                         </div>
 
@@ -162,24 +161,14 @@ export default function AttemptsPage() {
                             attempts.map((attempt, idx) => (
                                 <div
                                     key={attempt.attempt_num}
-                                    className={`grid grid-cols-[2fr_1fr_1fr] items-center px-6 py-4 text-base ${
+                                    className={`grid grid-cols-[2fr_1fr] items-center px-6 py-4 text-base ${
                                         idx % 2 === 0 ? "bg-white" : "bg-[#eef4ff]"
                                     }`}
                                 >
                                     <div className="font-medium text-slate-900">
                                         Попытка {attempt.attempt_num}
                                     </div>
-                                    <div className="flex justify-center text-sm text-slate-700">
-                                        {attempt.completed_at ? "Завершена" : "В процессе"}
-                                    </div>
-                                    <div className="flex justify-center gap-2">
-                                        <Button
-                                            disabled={isStarting}
-                                            onClick={() => handleOpenAttempt(attempt.attempt_num)}
-                                            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-none transition hover:bg-slate-100"
-                                        >
-                                            {isStarting ? "..." : "Перейти к попытке"}
-                                        </Button>
+                                    <div className="flex justify-center">
                                         <Link
                                             href={`/attempts/${attempt.attempt_num}`}
                                             className="text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900"

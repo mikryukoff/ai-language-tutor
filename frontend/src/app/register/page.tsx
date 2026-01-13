@@ -27,7 +27,7 @@ export default function RegisterPage() {
         try {
             const data = await registerUser(login.trim(), Number(grade), password);
             saveToken(data.access_token);
-            router.push("/exercise");
+            router.push("/");
         } catch (err) {
             setError(
                 err instanceof Error
@@ -79,6 +79,14 @@ export default function RegisterPage() {
                         className="w-[534px] max-w-full rounded-[14px] border-[5px] border-[#c3d2f1] bg-white px-4 py-4 text-[20px] text-slate-700 placeholder:text-slate-400 shadow-sm focus:border-[#4c87ff] focus:outline-none focus:ring-2 focus:ring-[#4c87ff]/30"
                         style={{ height: "67px" }}
                     />
+                    <div className="w-[534px] max-w-full rounded-[14px] border border-[#c3d2f1] bg-white/70 px-4 py-3 text-sm text-slate-700 shadow-sm">
+                        <p className="font-semibold text-base text-slate-800">Требования к паролю:</p>
+                        <ul className="mt-2 list-disc space-y-1 pl-5">
+                            <li>от 8 до 50 символов;</li>
+                            <li>минимум одна заглавная буква;</li>
+                            <li>минимум одна цифра.</li>
+                        </ul>
+                    </div>
                     <input
                         type="number"
                         value={grade}

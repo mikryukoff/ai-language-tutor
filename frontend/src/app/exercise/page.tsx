@@ -50,6 +50,7 @@ export default function ExercisePage() {
     const [readingAnswers, setReadingAnswers] = useState<Record<string, string>>({});
     const [readingResult, setReadingResult] = useState<ReadingResultResponse | null>(null);
     const [isSendingReading, setIsSendingReading] = useState(false);
+    const [readingDictatingKey, setReadingDictatingKey] = useState<string | null>(null);
 
     const [essayText, setEssayText] = useState("");
     const [essayResult, setEssayResult] = useState<EssayResultResponse | null>(null);
@@ -165,6 +166,10 @@ export default function ExercisePage() {
 
     const handleSendReading = async () => {
         if (!attempt || !token) return;
+        if (readingDictatingKey) {
+            setError("Сначала остановите запись ответа, затем отправьте результат.");
+            return;
+        }
         setIsSendingReading(true);
         setError(null);
         setInfo(null);
@@ -229,12 +234,14 @@ export default function ExercisePage() {
         setEssayText("");
         setEssayResult(null);
         setIsDictating(false);
+        setReadingDictatingKey(null);
         setInfo(null);
         setError(null);
     };
 
     const startDictation = useCallback(() => {
         setError(null);
+        setReadingDictatingKey(null);
         setInfo("Запись запущена. Говорите, паузы можно делать свободно.");
 
         const SpeechRecognition =
@@ -244,6 +251,8 @@ export default function ExercisePage() {
             setInfo(null);
             return;
         }
+
+        recognitionRef.current?.stop();
 
         const recognition: SpeechRecognition = new SpeechRecognition();
         recognition.lang = "en-US";
@@ -287,6 +296,63 @@ export default function ExercisePage() {
         recognitionRef.current?.stop();
     }, []);
 
+    const startReadingDictation = useCallback(
+        (questionKey: string) => {
+            setError(null);
+            setInfo("Слушаем ответ. Говорите в микрофон.");
+
+            const SpeechRecognition =
+                (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                setError("SpeechRecognition недоступен. Попробуйте Chrome.");
+                setInfo(null);
+                return;
+            }
+
+            recognitionRef.current?.stop();
+            const recognition: SpeechRecognition = new SpeechRecognition();
+            recognition.lang = "en-US";
+            recognition.interimResults = true;
+            recognition.continuous = true;
+
+            dictationTextRef.current = readingAnswers[questionKey]
+                ? `${readingAnswers[questionKey]} `
+                : "";
+
+            recognition.onresult = (event: SpeechRecognitionEvent) => {
+                let interim = "";
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const res = event.results[i];
+                    const chunk = res[0].transcript;
+                    if (res.isFinal) {
+                        dictationTextRef.current = `${dictationTextRef.current}${chunk} `;
+                    } else {
+                        interim += chunk;
+                    }
+                }
+                const text = `${dictationTextRef.current}${interim}`.trim();
+                setReadingAnswers((prev) => ({ ...prev, [questionKey]: text }));
+            };
+
+            recognition.onerror = () => {
+                setError("Не удалось распознать речь. Попробуйте ещё раз.");
+                setReadingDictatingKey(null);
+                setInfo(null);
+            };
+
+            recognition.onend = () => {
+                setReadingDictatingKey(null);
+                setInfo("Запись остановлена. Ответ сохранен.");
+            };
+
+            recognition.start();
+            recognitionRef.current = recognition;
+            setReadingDictatingKey(questionKey);
+            setIsDictating(false);
+        },
+        [readingAnswers]
+    );
+
     const handleEndAttempt = async () => {
         if (!attempt || !token) return;
         setIsEnding(true);
@@ -327,13 +393,6 @@ export default function ExercisePage() {
                             {attempt ? `Попытка ${attempt.attempt_num}` : "..."}
                         </h1>
                     </div>
-                    <Button
-                        className="bg-white text-slate-800 border border-slate-300 shadow-sm hover:bg-slate-100"
-                        onClick={loadAttempt}
-                        disabled={isLoadingAttempt}
-                    >
-                        {isLoadingAttempt ? "Обновляем..." : "Обновить попытку"}
-                    </Button>
                 </div>
 
                 {info && (
@@ -365,8 +424,32 @@ export default function ExercisePage() {
                                             value={readingAnswers[key] ?? ""}
                                             onChange={(e) => handleReadingChange(key, e.target.value)}
                                             rows={2}
-                                            className="w-full rounded-md border border-[#c3d2f1] bg-white/80 px-3 py-2 text-base text-slate-800 placeholder:text-slate-400 shadow-sm"
+                                            disabled={readingDictatingKey === key}
+                                            className="w-full rounded-md border border-[#c3d2f1] bg-white/80 px-3 py-2 text-base text-slate-800 placeholder:text-slate-400 shadow-sm disabled:bg-slate-100"
+                                            placeholder="Нажмите «Добавить ответ голосом» и произнесите ответ"
                                         />
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <Button
+                                                type="button"
+                                                onClick={() =>
+                                                    readingDictatingKey === key
+                                                        ? stopDictation()
+                                                        : startReadingDictation(key)
+                                                }
+                                                className={
+                                                    readingDictatingKey === key
+                                                        ? "bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg shadow"
+                                                        : "bg-[#4c87ff] hover:bg-[#3a6fde] text-white px-4 py-2 rounded-lg shadow"
+                                                }
+                                            >
+                                                {readingDictatingKey === key
+                                                    ? "Остановить запись"
+                                                    : "Добавить ответ голосом"}
+                                            </Button>
+                                            <span className="text-sm text-slate-600">
+                                                Ответ можно поправить вручную при необходимости.
+                                            </span>
+                                        </div>
                                     </div>
                                 ))}
                             </div>
