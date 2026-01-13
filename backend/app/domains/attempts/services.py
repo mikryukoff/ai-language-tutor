@@ -25,11 +25,10 @@ class AttemptService:
         try:
             reading_exercise = await self.reading_exercise_dao.find_one_or_none(self.session)
             essay_exercise = await self.essay_exercise_dao.find_one_or_none(self.session)
+            if not reading_exercise and not essay_exercise:
+                await load_exercises(self.session)
         except Exception as e:
             pass
-
-        if not reading_exercise and not essay_exercise:
-            await load_exercises(self.session)
 
         reading_exercise = await self.reading_exercise_dao.get_random(self.session)
         essay_exercise = await self.essay_exercise_dao.get_random(self.session)
