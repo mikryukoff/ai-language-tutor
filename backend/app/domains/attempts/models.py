@@ -22,5 +22,5 @@ class Attempt(Base):
     essay_exercise: Mapped[Optional["EssayExercise"]] = relationship(back_populates="attempts")
     
     # Связи с результатами
-    reading_results: Mapped[list["ReadingResult"]] = relationship(back_populates="attempt", cascade="all, delete-orphan")
-    essay_results: Mapped[list["EssayResult"]] = relationship(back_populates="attempt", cascade="all, delete-orphan")
+    reading_results: Mapped[list["ReadingResult"]] = relationship(back_populates="attempt", cascade="all, delete-orphan", lazy="selectin")
+    essay_results: Mapped[list["EssayResult"]] = relationship(back_populates="attempt", cascade="all, delete-orphan", lazy="selectin")
