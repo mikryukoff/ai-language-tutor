@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from datetime import datetime
 from typing import Optional
-from app.domains.exercises.schemas import ReadingSchema, EssaySchema
+from app.domains.exercises.schemas import ReadingSchema, EssaySchema, EssayResultSchema, ReadingResultSchema
 
 
 class AttemptSchema(BaseModel):
@@ -17,3 +17,8 @@ class AttemptSchema(BaseModel):
 class AttemptWithExercisesSchema(AttemptSchema):
     reading_exercise: ReadingSchema
     essay_exercise: EssaySchema
+
+
+class AttemptWithExercisesResultSchema(AttemptSchema):
+    reading_results: list[ReadingResultSchema]
+    essay_results: list[EssayResultSchema]
