@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.domains.attempts.services import AttemptService
-from app.domains.attempts.schemas import AttemptSchema, AttemptWithExercisesSchema
+from app.domains.attempts.schemas import AttemptSchema, AttemptWithExercisesSchema, AttemptWithExercisesResultSchema
 from app.domains.users.schemas import UserSchema
 from app.api.dependencies import get_current_user
 import app.core.exceptions as exc_models
@@ -90,4 +90,22 @@ async def get_attempt(
     """Получить попытку с упражнениями"""
     service = AttemptService(db)
     attempt = await service.get_attempt_with_exercises(user_id=current_user.id, attempt_num=attempt_num)
+    return attempt
+
+
+@router.post(
+    "/{attempt_num}/results",
+    response_model=AttemptWithExercisesResultSchema,
+    status_code=status.HTTP_200_OK,
+    summary="Get attempt with exercises result",
+    description="Get attempt details with exercises result"
+)
+async def get_attempt_with_exercises_result(
+    attempt_num: int,
+    current_user: UserSchema = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Получить попытку с результатами"""
+    service = AttemptService(db)
+    attempt = await service.get_attempt_with_exercises_results(user_id=current_user.id, attempt_num=attempt_num)
     return attempt
