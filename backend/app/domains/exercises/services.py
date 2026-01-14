@@ -46,7 +46,7 @@ class ExerciseService:
             return exercise.model_validate(exercise_data)
 
     async def delete_all(self):
-        self.dao.delete_all(self.session)
+        await self.dao.delete_all(self.session)
 
 
 class ReadingService(ExerciseService):
@@ -308,7 +308,7 @@ class EssayService(ExerciseService):
     ) -> list[EssayErrorsSchema]:
         # Если нет токена HF — возвращаем минимальный фоллбек
         if not self.hf_api_token:
-            return self._fallback_stub(user_essay)
+            return self._fallback_stub(user_essay, error_text="No hf api token detected")
 
         prompt = self._build_hf_prompt(essay, user_essay)
 
@@ -388,7 +388,7 @@ class EssayService(ExerciseService):
         }}
         """
 
-    def _fallback_stub(self, user_essay: str) -> list[EssayErrorsSchema]:
+    def _fallback_stub(self, user_essay: str, error_text: str = "") -> list[EssayErrorsSchema]:
         errors: list[EssayErrorsSchema] = []
         if len(user_essay.split()) < 50:
             errors.append(
@@ -409,12 +409,22 @@ class EssayService(ExerciseService):
                 )
             )
         if not errors:
-            errors.append(
-                EssayErrorsSchema(
-                    error_fragment="—",
-                    error_type="analysis",
-                    explanation="Не удалось получить анализ. Проверьте текст вручную или повторите отправку.",
-                    correction=None,
+            if error_text:
+                errors.append(
+                    EssayErrorsSchema(
+                        error_fragment="—",
+                        error_type="analysis",
+                        explanation=error_text,
+                        correction=None,
+                    )
                 )
-            )
+            else:
+                errors.append(
+                    EssayErrorsSchema(
+                        error_fragment="—",
+                        error_type="analysis",
+                        explanation="Не удалось получить анализ. Проверьте текст вручную или повторите отправку.",
+                        correction=None,
+                    )
+                )
         return errors
