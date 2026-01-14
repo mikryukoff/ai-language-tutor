@@ -13,6 +13,8 @@ import {
     startAttempt,
 } from "@/lib/api";
 
+const REPEAT_STORAGE_KEY = "attempt_repeat_sources";
+
 export default function AttemptsPage() {
     const router = useRouter();
     const [token, setToken] = useState<string | null>(null);
@@ -21,10 +23,21 @@ export default function AttemptsPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [isStarting, setIsStarting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [repeatSources, setRepeatSources] = useState<Record<number, number>>({});
 
     useEffect(() => {
         setToken(getToken());
         setCheckedAuth(true);
+        if (typeof window !== "undefined") {
+            try {
+                const raw = localStorage.getItem(REPEAT_STORAGE_KEY);
+                if (raw) {
+                    setRepeatSources(JSON.parse(raw));
+                }
+            } catch {
+                setRepeatSources({});
+            }
+        }
     }, []);
 
     useEffect(() => {
@@ -110,6 +123,13 @@ export default function AttemptsPage() {
         }
     }, [checkedAuth, token, router]);
 
+    const attemptLabel = (num: number) => {
+        if (repeatSources[num]) {
+            return `Попытка ${num} (Повторение попытки ${repeatSources[num]})`;
+        }
+        return `Попытка ${num}`;
+    };
+
     return (
         <main className="min-h-screen bg-[#eef4fb] text-slate-800 flex flex-col">
             <Header />
@@ -166,7 +186,7 @@ export default function AttemptsPage() {
                                     }`}
                                 >
                                     <div className="font-medium text-slate-900">
-                                        Попытка {attempt.attempt_num}
+                                        {attemptLabel(attempt.attempt_num)}
                                     </div>
                                     <div className="flex justify-center">
                                         <Link

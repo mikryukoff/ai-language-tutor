@@ -3,7 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Header } from "@/components/ui/header";
-import { getAttemptResults, getToken, AttemptWithResults } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import {
+    getAttemptResults,
+    getToken,
+    AttemptWithResults,
+    startAttempt,
+    AttemptWithExercises,
+} from "@/lib/api";
 
 export default function AttemptDetailsPage() {
     const params = useParams();
@@ -14,11 +21,25 @@ export default function AttemptDetailsPage() {
     const [checkedAuth, setCheckedAuth] = useState(false);
     const [attempt, setAttempt] = useState<AttemptWithResults | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isRepeating, setIsRepeating] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [repeatSources, setRepeatSources] = useState<Record<number, number>>({});
+
+    const REPEAT_STORAGE_KEY = "attempt_repeat_sources";
 
     useEffect(() => {
         setToken(getToken());
         setCheckedAuth(true);
+        if (typeof window !== "undefined") {
+            try {
+                const raw = localStorage.getItem(REPEAT_STORAGE_KEY);
+                if (raw) {
+                    setRepeatSources(JSON.parse(raw));
+                }
+            } catch {
+                setRepeatSources({});
+            }
+        }
     }, []);
 
     useEffect(() => {
@@ -26,6 +47,40 @@ export default function AttemptDetailsPage() {
             router.push("/login");
         }
     }, [checkedAuth, token, router]);
+
+    const handleRepeatAttempt = async () => {
+        if (!token) {
+            router.push("/login");
+            return;
+        }
+        setIsRepeating(true);
+        setError(null);
+        try {
+            const data: AttemptWithExercises = await startAttempt(token);
+            if (typeof window !== "undefined") {
+                localStorage.setItem("current_attempt", JSON.stringify(data));
+                const next = { ...repeatSources, [data.attempt_num]: attemptId };
+                localStorage.setItem(REPEAT_STORAGE_KEY, JSON.stringify(next));
+                setRepeatSources(next);
+            }
+            router.push(`/exercise?attempt=${data.attempt_num}`);
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Не удалось начать попытку заново."
+            );
+        } finally {
+            setIsRepeating(false);
+        }
+    };
+
+    const attemptLabel = (num: number) => {
+        if (repeatSources[num]) {
+            return `Попытка ${num} (Повторение попытки ${repeatSources[num]})`;
+        }
+        return `Попытка ${num}`;
+    };
 
     useEffect(() => {
         if (!token || Number.isNaN(attemptId)) return;
@@ -60,20 +115,31 @@ export default function AttemptDetailsPage() {
         <main className="min-h-screen bg-[#eef4fb] text-slate-800 flex flex-col">
             <Header />
             <section className="mx-auto w-full py-10 space-y-8 px-4 md:px-12 lg:px-20 xl:px-[200px] 2xl:px-[240px]">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="space-y-2">
                         <p className="text-sm text-slate-600">История попытки</p>
                         <h1 className="text-2xl font-semibold">
-                            {Number.isNaN(attemptId) ? "..." : `Попытка ${attemptId}`}
+                            {Number.isNaN(attemptId) ? "..." : attemptLabel(attemptId)}
                         </h1>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => router.push("/attempts")}
-                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-100"
-                    >
-                        Вернуться к попыткам
-                    </button>
+                    <div className="flex items-center gap-3">
+                        <Button
+                            type="button"
+                            onClick={handleRepeatAttempt}
+                            disabled={isRepeating}
+                            className="bg-[#4c87ff] hover:bg-[#3a6fde] text-white px-4 py-2 rounded-lg shadow"
+                        >
+                            {isRepeating ? "Запуск..." : "Повторить попытку"}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => router.push("/attempts")}
+                            className="border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 px-4 py-2 rounded-lg shadow-sm"
+                        >
+                            Вернуться к попыткам
+                        </Button>
+                    </div>
                 </div>
 
                 {error && (
