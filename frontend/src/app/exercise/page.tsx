@@ -160,10 +160,6 @@ export default function ExercisePage() {
         return "text-slate-600";
     };
 
-    const handleReadingChange = (key: string, value: string) => {
-        setReadingAnswers((prev) => ({ ...prev, [key]: value }));
-    };
-
     const handleSendReading = async () => {
         if (!attempt || !token) return;
         if (readingDictatingKey) {
@@ -296,6 +292,12 @@ export default function ExercisePage() {
         recognitionRef.current?.stop();
     }, []);
 
+    const clearReadingAnswer = useCallback((questionKey: string) => {
+        recognitionRef.current?.stop();
+        setReadingDictatingKey(null);
+        setReadingAnswers((prev) => ({ ...prev, [questionKey]: "" }));
+    }, []);
+
     const startReadingDictation = useCallback(
         (questionKey: string) => {
             setError(null);
@@ -422,10 +424,9 @@ export default function ExercisePage() {
                                         </p>
                                         <textarea
                                             value={readingAnswers[key] ?? ""}
-                                            onChange={(e) => handleReadingChange(key, e.target.value)}
                                             rows={2}
-                                            disabled={readingDictatingKey === key}
-                                            className="w-full rounded-md border border-[#c3d2f1] bg-white/80 px-3 py-2 text-base text-slate-800 placeholder:text-slate-400 shadow-sm disabled:bg-slate-100"
+                                            readOnly
+                                            className="w-full rounded-md border border-[#c3d2f1] bg-slate-50 px-3 py-2 text-base text-slate-800 shadow-sm"
                                             placeholder="Нажмите «Добавить ответ голосом» и произнесите ответ"
                                         />
                                         <div className="flex flex-wrap items-center gap-3">
@@ -446,9 +447,14 @@ export default function ExercisePage() {
                                                     ? "Остановить запись"
                                                     : "Добавить ответ голосом"}
                                             </Button>
-                                            <span className="text-sm text-slate-600">
-                                                Ответ можно поправить вручную при необходимости.
-                                            </span>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => clearReadingAnswer(key)}
+                                                className="px-4 py-2 rounded-lg shadow-sm border border-slate-300 bg-white hover:bg-slate-100 text-slate-800"
+                                            >
+                                                Сбросить ответ
+                                            </Button>
                                         </div>
                                     </div>
                                 ))}

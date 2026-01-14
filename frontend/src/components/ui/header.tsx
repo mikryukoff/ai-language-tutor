@@ -1,24 +1,29 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "./button";
-import { clearToken } from "@/lib/api";
+import { clearToken, getToken } from "@/lib/api";
 
-type HeaderProps = {
-    showLogout?: boolean;
-};
-
-export function Header({ showLogout = false }: HeaderProps) {
+export function Header() {
     const router = useRouter();
+    const [token, setToken] = useState<string | null>(null);
+
+    useEffect(() => {
+        const updateToken = () => setToken(getToken());
+        updateToken();
+        window.addEventListener("storage", updateToken);
+        return () => window.removeEventListener("storage", updateToken);
+    }, []);
 
     const handleLogout = useCallback(() => {
         clearToken();
         if (typeof window !== "undefined") {
             localStorage.removeItem("current_attempt");
         }
-        router.push("/login");
+        setToken(null);
+        router.push("/");
     }, [router]);
 
     return (
@@ -30,7 +35,7 @@ export function Header({ showLogout = false }: HeaderProps) {
                 >
                     Главная страница
                 </Link>
-                {showLogout && (
+                {token ? (
                     <Button
                         type="button"
                         onClick={handleLogout}
@@ -38,6 +43,23 @@ export function Header({ showLogout = false }: HeaderProps) {
                     >
                         Выйти из аккаунта
                     </Button>
+                ) : (
+                    <div className="flex items-center gap-3">
+                        <Button
+                            type="button"
+                            onClick={() => router.push("/login")}
+                            className="bg-white text-[#1F2937] border border-white/60 hover:bg-slate-100 px-4 py-2 rounded-xl shadow-sm"
+                        >
+                            Войти
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={() => router.push("/register")}
+                            className="bg-[#1F2937] text-white hover:bg-[#162033] px-4 py-2 rounded-xl shadow-sm"
+                        >
+                            Зарегистрироваться
+                        </Button>
+                    </div>
                 )}
             </div>
         </header>

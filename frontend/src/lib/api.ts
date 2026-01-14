@@ -57,6 +57,11 @@ export type EssayResultResponse = EssayExercise & {
     target_words?: number;
 };
 
+export type AttemptWithResults = Attempt & {
+    reading_results: ReadingResultResponse[];
+    essay_results: EssayResultResponse[];
+};
+
 export function getToken(): string | null {
     if (typeof window === "undefined") return null;
     return localStorage.getItem("access_token");
@@ -157,6 +162,13 @@ export async function getAttempt(
     token: string
 ): Promise<AttemptWithExercises> {
     return apiRequest<AttemptWithExercises>(`/attempts/${attemptNum}`, { method: "GET" }, token);
+}
+
+export async function getAttemptResults(
+    attemptNum: number,
+    token: string
+): Promise<AttemptWithResults> {
+    return apiRequest<AttemptWithResults>(`/attempts/${attemptNum}/results`, { method: "POST" }, token);
 }
 
 export async function listAttempts(
