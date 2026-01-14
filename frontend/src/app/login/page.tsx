@@ -21,7 +21,7 @@ export default function LoginPage() {
         try {
             const data = await loginUser(login.trim(), password);
             saveToken(data.access_token);
-            router.push("/exercise");
+            router.push("/");
         } catch (err) {
             setError(
                 err instanceof Error

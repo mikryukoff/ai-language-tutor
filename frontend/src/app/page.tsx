@@ -10,7 +10,7 @@ export default function HomePage() {
 
     return (
         <main className="min-h-screen bg-[#eef4fb] text-[#1F2937] flex flex-col">
-            <Header />
+            <Header showLogout />
             <section className="flex-1 mx-auto w-full px-4 md:px-12 lg:px-20 xl:px-[200px] 2xl:px-[240px] py-12 flex flex-col lg:flex-row gap-12 items-center">
                 <div className="flex-1 space-y-10 max-w-[720px] w-full">
                     <h1 className="text-[32px] lg:text-[36px] font-medium leading-tight">
